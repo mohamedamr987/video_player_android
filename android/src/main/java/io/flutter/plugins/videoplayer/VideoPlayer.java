@@ -138,7 +138,16 @@ public abstract class VideoPlayer implements VideoPlayerInstanceApi {
 
   @Override
   public void seekTo(long position) {
+    final boolean isReplaySeekFromEndedState =
+        position == 0L && exoPlayer.getPlaybackState() == STATE_ENDED;
     exoPlayer.seekTo(normalizeSeekPosition(position));
+    if (isReplaySeekFromEndedState) {
+      // Media3/ExoPlayer can remain stuck buffering on some Android devices
+      // after seeking out of STATE_ENDED for very short local videos. Preparing
+      // again forces the ended timeline back into a playable state before the
+      // following play() call.
+      exoPlayer.prepare();
+    }
   }
 
   private long normalizeSeekPosition(long position) {

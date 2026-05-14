@@ -191,12 +191,14 @@ public final class VideoPlayerTest {
   @Test
   public void seekToStartFromEndedStateSeeksToFirstDecodedFrame() {
     VideoPlayer videoPlayer = createVideoPlayer();
+    clearInvocations(mockExoPlayer);
 
     when(mockExoPlayer.getPlaybackState()).thenReturn(Player.STATE_ENDED);
     when(mockExoPlayer.getDuration()).thenReturn(1500L);
 
     videoPlayer.seekTo(0L);
     verify(mockExoPlayer).seekTo(16L);
+    verify(mockExoPlayer).prepare();
 
     videoPlayer.dispose();
   }
@@ -204,11 +206,13 @@ public final class VideoPlayerTest {
   @Test
   public void seekToStartFromNonEndedStateSeeksToStart() {
     VideoPlayer videoPlayer = createVideoPlayer();
+    clearInvocations(mockExoPlayer);
 
     when(mockExoPlayer.getPlaybackState()).thenReturn(Player.STATE_READY);
 
     videoPlayer.seekTo(0L);
     verify(mockExoPlayer).seekTo(0L);
+    verify(mockExoPlayer, never()).prepare();
 
     videoPlayer.dispose();
   }
